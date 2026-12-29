@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: dns-doctor
+    runtime: node
+    plan: free
+    buildCommand: node --test
+    startCommand: node server.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

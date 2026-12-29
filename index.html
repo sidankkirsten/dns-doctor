@@ -1,0 +1,66 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DNS Doctor · Domain diagnostics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#18243b;font:15px/1.55 system-ui}main,nav{width:min(940px,92%);margin:auto}header{background:white;border-bottom:1px solid #dee4ec}nav,.row{display:flex;align-items:center;gap:12px}nav{height:72px;font-size:20px;letter-spacing:-.7px}a{color:#3056bd;font-size:14px;letter-spacing:0;text-decoration:none;margin-left:auto}svg{display:block}section,form{background:white;border:1px solid #dce2ed;border-radius:18px;padding:clamp(18px,4vw,34px);margin:20px 0;box-shadow:0 5px 14px #162c5506}form{background:linear-gradient(120deg,#111f41,#203f80);color:white;margin-top:38px;position:relative;overflow:hidden}form svg{position:absolute;right:-32px;top:-48px;opacity:.55;pointer-events:none}form>*:not(svg){position:relative}h1{font-size:clamp(30px,5vw,44px);letter-spacing:-1.8px;line-height:1.1;margin:12px 0}p{margin:6px 0 16px;color:#56647b}form p,form small{color:#d1defc}strong{font:700 11px monospace;letter-spacing:1.7px;color:#88e7dc}input,button{padding:15px;border-radius:9px;border:0;font:inherit;min-width:0}input{flex:1;width:100%;color:#152345}button{background:#76ebcf;font-weight:700;color:#103238;cursor:pointer}button:disabled{opacity:.7}summary{cursor:pointer;font-weight:600}details{margin:16px 0}label{flex:1;font-size:13px}label input{margin-top:6px}h2{font-size:22px;letter-spacing:-.6px;margin:0 0 8px;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:16% 42% 42%;border-top:1px solid #e3e8ef;padding:16px 0;font-size:14px}.grid div{padding-right:8px;overflow-wrap:anywhere}code{display:block;color:#233961;font-size:13px}small{font-size:12px;color:#637089}em{font:600 11px system-ui;display:block;color:#886012}aside{background:#edf3ff;padding:16px;border-radius:10px;color:#22448c;margin:14px 0;white-space:pre-line}footer{margin:20px 0 50px;color:#53627b;font-size:13px}#example{background:none;color:#315dcc;padding:0;font-size:14px}#report:empty{display:none}@media(max-width:650px){.row{display:grid;grid-template-columns:1fr}form svg{opacity:.18}.grid{grid-template-columns:22% 39% 39%}code{font-size:12px}nav{font-size:17px}}
+</style>
+<header><nav><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#2754c8"/><path d="M5 19H12L16 9L21 27L25 19H31" fill="none" stroke="#98ffe3" stroke-width="3" stroke-linejoin="round"/></svg><b>DNS Doctor</b><a href="https://docs.replit.com/features/publishing/custom-domains" target="_blank" rel="noopener">Replit guide ↗</a></nav></header>
+<main><form id="check">
+<svg width="310" height="240" viewBox="0 0 310 240" fill="none" stroke="#80b6ff"><g transform="translate(172 125) rotate(-22)"><circle r="92"/><ellipse rx="44" ry="92"/><ellipse rx="92" ry="32"/><path d="M-92 0H92M0 -92V92"/><ellipse rx="152" ry="51" transform="rotate(-12)"/><g fill="#83ffda" stroke="none"><circle cx="44" r="6"/><circle cx="-86" cy="34" r="6"/><circle cx="0" cy="-92" r="5"/></g></g></svg>
+<strong>DOMAIN DIAGNOSTICS</strong><h1>Where does your domain point?</h1><p>Compare two public resolvers and check your Replit setup.</p>
+<div class=row><input id=host required maxlength=254 placeholder="app.example.com" aria-label="Public hostname" autocapitalize=none spellcheck=false><button id=run>Run diagnostics →</button></div>
+<details id=custom><summary>Check a Replit custom domain</summary><p>Copy both values for this exact hostname from Domains. They stay in this tab.</p><div class=row><label>Expected A record<input id=ip placeholder="192.0.2.10"></label><label>Expected TXT record<input id=txt placeholder="replit-verify=…" spellcheck=false></label></div></details>
+<small>Use a public hostname you manage. Google and Cloudflare receive the name.</small></form>
+<section id=report aria-live=polite></section>
+<section id=intro><h2>See what each resolver returns</h2><p>Inspect IPv4 and IPv6 addresses, aliases and verification records side by side. Each answer includes its remaining cache lifetime.</p><button id=example>Try a live check with example.com →</button></section>
+<footer><details><summary>What can this check tell me?</summary><p>Two DNS-over-HTTPS queries per record type sample public caches from one server. Differences can reflect location, load balancing or caching. TTL is the remaining cache time in seconds. Timings include network overhead. Only records at the exact name are shown. An alias can route traffic without a direct address.</p><p>This cannot verify global propagation, DNSSEC, HTTPS, domain ownership or deployment health. Check the apex and www separately. No DNS settings are changed.</p></details></footer></main>
+<script>
+const $=id=>document.getElementById(id), report=$('report')
+function add(tag,text,parent=report){
+  const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
+}
+$('example').onclick=()=>{$('check').reset();$('custom').open=false;$('host').value='example.com';$('check').requestSubmit()}
+$('check').onsubmit=async e=>{
+  e.preventDefault()
+  const custom=$('custom').open,ip=$('ip').value.trim(),txt=$('txt').value.trim(),host=$('host').value
+  if(custom&&(!(ip.split('.').length===4&&ip.split('.').every(n=>/^(0|[1-9]\d?\d?)$/.test(n)&&+n<256))||!/^replit-verify=\S+$/.test(txt))){
+    report.textContent='Enter the IPv4 address and full replit-verify= value, or close the custom check to run a general lookup.';return
+  }
+  $('intro').hidden=true;$('run').disabled=true;report.textContent='Checking Google and Cloudflare…'
+  try{
+    const r=await fetch('/check?name='+encodeURIComponent(host),{signal:AbortSignal.timeout(10000)})
+    const data=await r.json()
+    if(!r.ok){report.textContent=data;return}
+    report.replaceChildren()
+    add('h2',data.name);add('small','Checked '+new Date(data.time).toLocaleString()+' · '+(custom?'Replit custom domain':'General lookup'))
+    const notes=[],rows=data.rows,ok=x=>['Answer','No record','NXDOMAIN'].includes(x.status)
+    if(rows.some(x=>!ok(x)))notes.push('Incomplete results. Retry before changing records. A failed query cannot confirm a missing record.')
+    if(rows.every(x=>x.status==='NXDOMAIN'))notes.push('Neither resolver found this name. Check spelling and DNS delegation.')
+    else if(rows.every(ok)&&!rows.some(x=>x.type!=='TXT'&&x.values.length))notes.push('No address or alias found. Check the hostname at your DNS provider.')
+    const table=add('article','')
+    function line(){const el=add('div','',table);el.className='grid';return el}
+    const head=line();for(const s of ['Type','Google','Cloudflare'])add('b',s,head)
+    for(let i=0;i<8;i+=2){
+      const a=rows[i],b=rows[i+1],row=line(),label=add('b',a.type,row)
+      const diff=ok(a)&&ok(b)&&(a.status!==b.status||JSON.stringify(a.values)!==JSON.stringify(b.values))
+      if(diff){add('em','Differs',label);notes.push(a.type+' answers differ. Check recent changes and cache times. Regional routing can also vary.')}
+      for(const x of [a,b]){
+        const cell=add('div','',row)
+        for(const value of x.values)add('code',value||'""',cell)
+        if(!x.values.length)add('code',x.status,cell)
+        add('small',(x.ttl!=null?'TTL '+x.ttl+'s · ':'')+x.ms+' ms',cell)
+        if(custom&&ok(x)){
+          const v=x.values
+          const issue={A:v.length!==1||v[0]!==ip,TXT:!v.includes(txt),AAAA:v.length>0,CNAME:v.length>0}[x.type]
+          if(issue)add('em',{A:'Expected only '+ip,TXT:'Verification value missing',AAAA:'Review IPv6 conflict',CNAME:'Alias conflicts with direct A'}[x.type],cell)
+        }
+      }
+    }
+    if(custom){
+      if(table.querySelector('div div em'))notes.push('Review flagged records against Replit Domains. Keep the verification TXT in place for certificate renewal.')
+      else if(rows.every(ok))notes.push('Both resolvers match your Replit values. Confirm certificate and deployment status in Domains.')
+    }
+    if(!notes.length)notes.push('Both resolvers agree on the records shown.')
+    report.insertBefore(add('aside',notes.join('\n')),table)
+  }catch{report.textContent='Could not reach the diagnostics service. Please retry.'}
+  finally{$('run').disabled=false}
+}
+</script></html>
