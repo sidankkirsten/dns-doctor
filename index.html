@@ -1,4 +1,8 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name="google-site-verification" content="37Rcj3AtFNcz5a4T5J6-63MCscqzjjNL78ZTWgnruRo" /><meta name=viewport content="width=device-width,initial-scale=1"><title>DNSSEC Quick Check – Visual DNSSEC Chain of Trust Validator</title>
+<!doctype html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="37Rcj3AtFNcz5a4T5J6-63MCscqzjjNL78ZTWgnruRo" />
+<meta name=viewport content="width=device-width,initial-scale=1"><title>DNSSEC Quick Check – Visual DNSSEC Chain of Trust Validator</title>
 <meta name="description" content="Check DNSSEC signatures, compare DS and DNSKEY records, follow CNAMEs and see where validation stops. Inspect NSEC and NSEC3 proofs for public domains.">
 <link rel="canonical" href="https://sidankkirsten.github.io/dns-doctor/">
 <meta name="robots" content="index,follow">
@@ -16,6 +20,8 @@ main{width:min(1100px,94%);margin:20px auto}header{padding:20px 28px;border-radi
 .board{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,32%);border-top:1px solid #dae5eb}.tree{padding:20px 22px;background:radial-gradient(#cedde5 .8px,transparent .9px) 0 0/14px 14px,#f6f9fb}.band{position:relative;display:grid;grid-template-columns:minmax(86px,23%) 1fr;gap:10px;align-items:center}.band+.band{margin-top:23px}.band+.band:before{content:'↓';position:absolute;top:-24px;left:calc(23% + 26px);color:#48746e;font:bold 20px/22px monospace}.band h3{margin:0;font-size:14px;letter-spacing:-.35px}.nodes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.node{position:relative;color:#135d4e;background:#fff;border:1px solid #8bc8b7;border-radius:8px;box-shadow:0 2px 3px #13384e09;font:650 13px system-ui;padding:9px 10px;text-align:left}.node.bad{background:#fff0f0;color:#ab2031;border:2px solid #ca3648}.node.insecure,.node.unknown{background:#fff5dc;color:#8c5000;border-color:#d5a54d}.node.skip{border-style:dashed;color:#516379;border-color:#8194a6}.node[aria-pressed=true]{outline:2px solid currentColor;outline-offset:2px}.nodes em{font:16px monospace;color:#618596}.inspector{padding:20px;border-left:1px solid #dae5eb;font-size:14px}.inspector h3{margin:10px 0;font-size:16px}.inspector p{white-space:pre-line}.inspector button{margin-top:12px;background:#e9f0f6;color:#23465a;font-size:13px}.map .tag{display:block;margin-top:10px;font-weight:700}.map .tag.bad{color:#ab2031}.map .tag.ok{color:#137057}.map .tag.insecure,.map .tag.unknown{color:#885000}.report summary{padding:10px}.report section{margin-top:6px}button:focus-visible{outline:3px solid #4982dc;outline-offset:3px}
 @media(max-width:780px){.board{display:block}.tree{padding:18px 12px}.inspector{border:0;border-top:1px solid #dae5eb}.band{grid-template-columns:24% 1fr}.route{padding:10px 14px}.node{font-size:12px;padding:8px}.band h3{font-size:12px}header{padding:16px}.map header{padding:12px 14px}h1{font-size:26px}}
 .map article.board{display:grid;gap:0;align-items:stretch}.map article.board p{display:block}.map .band:first-child{margin-top:0}.map .route button{text-decoration:none}@media(max-width:780px){.map article.board{display:block}}footer a{color:#115e68;text-underline-offset:3px}footer li{margin:7px 0}</style>
+</head>
+<body>
 <main><header><small>DNSSEC  /  CHAIN VALIDATOR</small><h1>Trace the chain of trust</h1><form><input aria-label="Domain or subdomain" required maxlength=253 spellcheck=false value="www.example.com"><select aria-label="Record type"><option>A</option><option>AAAA</option><option>SOA</option><option>MX</option><option>TXT</option><option>CNAME</option><option>NS</option></select><button>Validate →</button></form><nav><button>www.example.com</button><button>www.nic.cz</button><button>www.gov.uk</button><button>no-name-89322.nic.cz</button><button>dnssec-failed.org</button></nav></header>
 <article><small>01 / GOOGLE PUBLIC DNS</small><h2 id=quick>Quick check · resolver AD flag</h2><p>AD reports the resolver’s verdict. Independent verification runs either way.</p></article>
 <article id=summaryBox aria-live=polite><small>02 / CHAIN VERIFICATION</small><h2 id=result>Enter a domain or subdomain</h2><p id=hint>Verify delegations, follow signed aliases and check wildcard or denial proofs.</p></article><aside></aside>
@@ -123,4 +129,4 @@ form.onsubmit=async e=>{
  }catch(err){box.className='unknown';result.textContent='Check incomplete';hint.textContent=err.message}
  finally{controls.forEach(x=>x.disabled=false)}
 }
-</script></html>
+</script></body></html>
