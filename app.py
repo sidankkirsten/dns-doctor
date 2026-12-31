@@ -170,7 +170,7 @@ last=time.monotonic()
 def application(env,start_response):
     global tokens,last
     def reply(status,data,html=False):
-        start_response(status,[('Content-Type','text/html; charset=utf-8' if html else 'application/json'),('Cache-Control','no-store'),('X-Content-Type-Options','nosniff'),('Referrer-Policy','no-referrer'),('Content-Security-Policy',"default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'")])
+        start_response(status,[('Access-Control-Allow-Origin','https://sidankkirsten.github.io'),('Content-Type','text/html; charset=utf-8' if html else 'application/json'),('Cache-Control','no-store'),('X-Content-Type-Options','nosniff'),('Referrer-Policy','no-referrer'),('Content-Security-Policy',"default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'")])
         return [data if html else json.dumps(data).encode()]
     path=env['PATH_INFO']
     if env['REQUEST_METHOD'] not in ('GET','HEAD'):return reply('405 Method Not Allowed','GET only')

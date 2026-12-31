@@ -88,9 +88,9 @@ form.onsubmit=async e=>{
  const type=$('select').value,controls=document.querySelectorAll('button,input,select')
  controls.forEach(x=>x.disabled=true)
  const box=$('#summaryBox'),out=$('aside'),hint=$('#hint'),result=$('#result')
- box.className='';out.replaceChildren();$('#quick').textContent='Checking resolver…';result.textContent='Preparing server checks…';hint.textContent=name
+ box.className='';out.replaceChildren();$('#quick').textContent='Contacting Render… The first check after idle time may take a minute.';result.textContent='Preparing server checks…';hint.textContent=name
  async function read(path){
- const r=await fetch('/'+path+'?zone='+encodeURIComponent(name)+'&type='+type,{signal:AbortSignal.timeout(path==='quick'?6500:45000)})
+ const r=await fetch('https://dnssec-visual.onrender.com/'+path+'?zone='+encodeURIComponent(name)+'&type='+type,{signal:AbortSignal.timeout(path==='quick'?90000:60000)})
  const value=await r.json();if(!r.ok)throw Error(value);return value}
  const start=performance.now()
  try{$('#quick').textContent=type+' · '+await read('quick')+' · '+Math.round(performance.now()-start)+' ms'}catch(err){$('#quick').textContent=err.message}
