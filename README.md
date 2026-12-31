@@ -1,13 +1,58 @@
-# DNS Doctor
-Check an exact public hostname before routing a Replit deployment. Import this ZIP in Replit and press Run. Alternatively use Node 22 and npm start on port 3000 (or PORT). No installs, database or secrets. Run npm test for offline tests.
+# DNSSEC Quick Check
 
-## Demo
-Try example.com for live data. For a domain you manage, expand the Replit check and paste both values from Domains. Run again with a deliberately different expected IPv4 address to see how drift is flagged without editing DNS. Check www separately. Keep the TXT for renewal. See https://docs.replit.com/features/publishing/custom-domains.
+[Open the validator](https://sidankkirsten.github.io/dns-doctor/) · [Browse the deployed source](https://github.com/sidankkirsten/dns-doctor/tree/dnssec-visual)
 
-## Service design
-GET /healthz checks process liveness. GET /check?name=example.com returns a timestamp and eight rows (provider, type, status, sorted values, minimum remaining TTL when available, elapsed milliseconds). Only two fixed HTTPS resolver endpoints receive requests. Redirects are disabled. The server never connects to the submitted host or returned IPs. Only ASCII hostnames with alphabetic TLDs are accepted.
+DNSSEC Quick Check shows where a domain’s chain of trust holds and where it stops. Enter a public hostname, select a record type, and choose **Validate**. Select a CNAME hop or a step in the diagram to inspect the signer, key tags, and signature expiration times.
 
-Three simultaneous reports per process, eight parallel requests each, four-second abort per fetch. No waiting queue. A shared bucket starts at 12 reports and refills one every three seconds. Excess work returns 429 with Retry-After. Partial results survive provider outages. Autoscaling multiplies these limits. For public high traffic, add distributed quotas and per-client fairness at ingress. No app persistence. Hosting logs may include query names. Expected values remain client-side.
+> **Looking for the current app?** The [dnssec-visual branch](https://github.com/sidankkirsten/dns-doctor/tree/dnssec-visual) contains the Python validator and web interface. The default branch contains the earlier Node.js DNS lookup tool.
 
-## Interpretation
-Rules compare exact owner names and sorted answer sets, ignoring TTL and answer order. NXDOMAIN means the name was reported absent. No record means a successful response lacked that type at that name. TXT formatting handles common quoted strings, not every DNS escape. No alias chasing, authoritative tracing, global propagation claims, TLS probes, DNSSEC validation or AI inference. Timings measure HTTPS round trips from one server. DNS agreement alone cannot establish app availability.
+## Try a trace
+
+| Name | What to look for |
+| --- | --- |
+| `www.nic.cz` | Follow a signed A record from the root to the host. |
+| `dnssec-failed.org` | See why a resolver returns SERVFAIL and inspect the failing delegation. |
+| `www.gov.uk` | Switch between the alias and its target to compare their trust paths. |
+
+These are live lookups. Records and results can change.
+
+## How to read the results
+
+The first result shows Google Public DNS’s response code and Authenticated Data (AD) flag. An unset AD flag alone does not establish a DNSSEC failure.
+
+The Python service then requests DNS data over HTTPS with resolver validation disabled and verifies the evidence itself. Starting with the bundled [IANA root trust anchors](https://www.iana.org/dnssec/files), it checks signed DS records, matches their digests to child DNSKEYs, and verifies RRSIGs. It also checks NSEC and NSEC3 proofs for missing names, missing record types, and wildcard expansion.
+
+- **Verified** means the selected answer or denial has a valid signature path.
+- **Break** identifies the first failed check, such as a DS digest mismatch.
+- **Insecure** means the chain cannot establish trust across a delegation. An unsigned delegation or NSEC3 opt-out can produce this result.
+- **Inconclusive** means evidence was missing, unsupported, or beyond a validation limit.
+
+## Run the validator locally
+
+Use Python 3.11 or newer. From a fresh checkout on macOS or Linux:
+
+```sh
+git clone --branch dnssec-visual https://github.com/sidankkirsten/dns-doctor.git
+cd dns-doctor
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest
+gunicorn --bind 127.0.0.1:8000 --workers 1 --threads 6 --timeout 60 app:application
+```
+
+The published interface points to Render. To test your local backend directly, open [the local health check](http://127.0.0.1:8000/healthz) or [a local A-record trace](http://127.0.0.1:8000/trace?zone=www.nic.cz&type=A). To use the interface with the local backend, replace the Render URL prefix in the fetch call in `index.html` with an empty string in your local copy, then open [localhost](http://127.0.0.1:8000/).
+
+## Hosting and limits
+
+GitHub Pages serves the interface. Render runs the Python service. After inactivity, the first check can take about a minute while the service starts. Only enter public DNS names. Queries go to Google Public DNS, and hosting logs may include those names.
+
+Each trace allows up to eight CNAME hops and 64 lookups. The service stops starting new queries after 35 seconds. The tool is intended for troubleshooting and uses a single resolver’s view of DNS.
+
+## Troubleshooting guides
+
+- [Follow the chain of trust](https://sidankkirsten.github.io/dns-doctor/dnssec-chain.html)
+- [Diagnose a DS and DNSKEY mismatch](https://sidankkirsten.github.io/dns-doctor/ds-dnskey-mismatch.html)
+- [Investigate SERVFAIL](https://sidankkirsten.github.io/dns-doctor/dnssec-servfail.html)
+- [Check CNAME hops](https://sidankkirsten.github.io/dns-doctor/dnssec-cname.html)
+- [Interpret NSEC3 opt-out](https://sidankkirsten.github.io/dns-doctor/nsec3-opt-out.html)
